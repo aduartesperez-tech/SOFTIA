@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOFTIA — Plataforma de Chat IA</title>
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: { violet: { 950: '#1a0533' } },
+          animation: { 'spin-slow': 'spin 3s linear infinite' }
+        }
+      }
+    }
+  </script>
+
+  <!-- AOS — Animate On Scroll -->
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+  <!-- marked.js — Markdown parser -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@11.0.0/marked.min.js"></script>
+
+  <!-- highlight.js — Resaltado de sintaxis -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Estilos personalizados -->
+  <link rel="stylesheet" href="/css/custom.css" />
+</head>
+
+<body class="h-full overflow-hidden bg-slate-950 text-slate-100 antialiased">
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN DE AUTENTICACIÓN
+     ═══════════════════════════════════════════════════════════ -->
+<section id="auth-section" class="relative flex h-screen w-full items-center justify-center overflow-hidden mesh-bg">
+
+  <!-- Blobs animados de fondo -->
+  <div class="blob blob-1 pointer-events-none"></div>
+  <div class="blob blob-2 pointer-events-none"></div>
+  <div class="blob blob-3 pointer-events-none"></div>
+
+  <!-- Tarjeta de autenticación -->
+  <div class="card-auth relative w-full max-w-md mx-4 rounded-3xl p-8 z-10" data-aos="fade-up" data-aos-duration="600">
+
+    <!-- Logo -->
+    <div class="flex flex-col items-center mb-8" data-aos="fade-down" data-aos-delay="100">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center mb-4 shadow-lg shadow-violet-900/50">
+        <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+            d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1 1 .28 2.703-1.136 2.703H3.934c-1.416 0-2.137-1.702-1.136-2.703L4 15.3"/>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-black gradient-text tracking-tight">SOFTIA</h1>
+      <p class="text-slate-400 text-sm mt-1 font-medium">Tu asistente de inteligencia artificial</p>
+    </div>
+
+    <!-- Pestañas -->
+    <div class="flex gap-6 border-b border-slate-700/50 mb-7" data-aos="fade-up" data-aos-delay="150">
+      <button id="tab-login"    class="tab-btn active pb-3 text-sm font-semibold text-slate-300" onclick="switchTab('login')">Iniciar sesión</button>
+      <button id="tab-register" class="tab-btn pb-3 text-sm font-semibold text-slate-500" onclick="switchTab('register')">Crear cuenta</button>
+    </div>
+
+    <!-- ── Formulario de inicio de sesión ──────────────────── -->
+    <form id="form-login" onsubmit="handleLogin(event)" data-aos="fade-up" data-aos-delay="200">
+
+      <div id="l-error" class="hidden mb-4 flex items-center gap-2 bg-red-900/30 border border-red-500/40 text-red-300 text-sm px-4 py-3 rounded-xl">
+        <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+        </svg>
+        <span></span>
+      </div>
+
+      <div class="space-y-4 mb-6">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Usuario</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+            </span>
+            <input id="l-username" type="text" required autocomplete="username"
+              class="input-field w-full pl-10 pr-4 py-3 rounded-xl text-sm text-slate-100"
+              placeholder="Ingresa tu usuario" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Contraseña</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </span>
+            <input id="l-password" type="password" required autocomplete="current-password"
+              class="input-field w-full pl-10 pr-4 py-3 rounded-xl text-sm text-slate-100"
+              placeholder="Ingresa tu contraseña" />
+          </div>
+        </div>
+      </div>
+
+      <button id="l-btn" type="submit"
+        class="btn-gradient w-full py-3 rounded-xl text-white font-semibold text-sm shadow-lg">
+        <span>Iniciar sesión</span>
+      </button>
+
+      <p class="text-center text-slate-500 text-xs mt-5">
+        ¿No tienes cuenta?
+        <button type="button" onclick="switchTab('register')" class="text-violet-400 hover:text-violet-300 font-semibold transition-colors">Crear una →</button>
+      </p>
+    </form>
+
+    <!-- ── Formulario de registro ───────────────────────────── -->
+    <form id="form-register" onsubmit="handleRegister(event)" class="hidden" data-aos="fade-up" data-aos-delay="200">
+
+      <div id="r-error" class="hidden mb-4 flex items-center gap-2 bg-red-900/30 border border-red-500/40 text-red-300 text-sm px-4 py-3 rounded-xl">
+        <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+        </svg>
+        <span></span>
+      </div>
+
+      <div class="space-y-4 mb-6">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Usuario</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+            </span>
+            <input id="r-username" type="text" required autocomplete="username"
+              class="input-field w-full pl-10 pr-4 py-3 rounded-xl text-sm text-slate-100"
+              placeholder="Elige un usuario (3–50 caracteres)" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Contraseña</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </span>
+            <input id="r-password" type="password" required autocomplete="new-password"
+              class="input-field w-full pl-10 pr-4 py-3 rounded-xl text-sm text-slate-100"
+              placeholder="Mínimo 6 caracteres" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Confirmar contraseña</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+            </span>
+            <input id="r-confirm" type="password" required autocomplete="new-password"
+              class="input-field w-full pl-10 pr-4 py-3 rounded-xl text-sm text-slate-100"
+              placeholder="Repite tu contraseña" />
+          </div>
+        </div>
+      </div>
+
+      <button id="r-btn" type="submit"
+        class="btn-gradient w-full py-3 rounded-xl text-white font-semibold text-sm shadow-lg">
+        <span>Crear cuenta</span>
+      </button>
+
+      <p class="text-center text-slate-500 text-xs mt-5">
+        ¿Ya tienes cuenta?
+        <button type="button" onclick="switchTab('login')" class="text-violet-400 hover:text-violet-300 font-semibold transition-colors">Inicia sesión →</button>
+      </p>
+    </form>
+
+  </div><!-- /tarjeta -->
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN DASHBOARD
+     ═══════════════════════════════════════════════════════════ -->
+<section id="dashboard-section" class="hidden flex h-screen w-full overflow-hidden">
+
+  <!-- ── Barra lateral ────────────────────────────────────── -->
+  <aside id="sidebar" class="flex flex-col w-72 flex-shrink-0 h-full bg-slate-900 border-r border-slate-800/80 transition-transform duration-300">
+
+    <!-- Marca -->
+    <div class="flex items-center gap-3 px-5 py-5 border-b border-slate-800/60">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center flex-shrink-0 shadow">
+        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1 1 .28 2.703-1.136 2.703H3.934c-1.416 0-2.137-1.702-1.136-2.703L4 15.3"/>
+        </svg>
+      </div>
+      <div>
+        <span class="font-black text-white text-lg tracking-tight">SOFTIA</span>
+        <p class="text-slate-500 text-xs">Plataforma de Chat IA</p>
+      </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="px-3 pt-4 pb-1 space-y-2">
+      <button onclick="openModal()"
+        class="btn-gradient w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-semibold shadow-lg shadow-violet-900/30">
+        <svg class="w-4 h-4 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span class="relative z-10">Nuevo chat</span>
+      </button>
+
+      <!-- Botón de panel admin (solo visible para admins) -->
+      <button id="admin-btn" onclick="openAdminPanel()" class="hidden w-full flex items-center justify-center gap-2 py-2 rounded-xl text-amber-300 text-sm font-semibold bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20 transition-all duration-200">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        Panel de administración
+      </button>
+    </div>
+
+    <!-- Etiqueta de conversaciones -->
+    <div class="px-5 pt-3 pb-1">
+      <p class="text-xs font-semibold text-slate-600 uppercase tracking-widest">Conversaciones</p>
+    </div>
+
+    <!-- Lista de conversaciones -->
+    <div id="conversations-list" class="flex-1 overflow-y-auto py-1">
+      <!-- generado por renderSidebar() -->
+    </div>
+
+    <!-- Tarjeta de usuario -->
+    <div class="border-t border-slate-800/60 px-3 py-3">
+      <div class="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-slate-800/50 transition-colors group">
+        <div id="user-avatar-letter" class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+          ?
+        </div>
+        <div class="flex-1 min-w-0">
+          <p id="username-display" class="text-sm font-semibold text-slate-200 truncate">—</p>
+          <p class="text-xs text-slate-500">Conectado</p>
+        </div>
+        <button onclick="logout()"
+          class="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-red-500/15 text-slate-600 hover:text-red-400 transition-all"
+          title="Cerrar sesión">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </aside><!-- /barra lateral -->
+
+  <!-- ── Overlay móvil ────────────────────────────────────── -->
+  <div id="sidebar-overlay" class="hidden fixed inset-0 bg-black/60 z-40 md:hidden" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+
+  <!-- ── Contenido principal ──────────────────────────────── -->
+  <main class="flex flex-col flex-1 h-full overflow-hidden bg-slate-950">
+
+    <!-- Encabezado -->
+    <header class="flex items-center gap-4 px-6 py-4 border-b border-slate-800/60 bg-slate-950/95 backdrop-blur-sm flex-shrink-0">
+
+      <!-- Hamburguesa móvil -->
+      <button class="md:hidden p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+        onclick="document.getElementById('sidebar').classList.toggle('open')">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <!-- Avatar del bot -->
+      <div id="chat-avatar-letter" class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0 shadow">
+        ✦
+      </div>
+
+      <!-- Título y subtítulo -->
+      <div class="flex-1 min-w-0">
+        <h2 id="chat-title" class="text-base font-bold text-white truncate">SOFTIA</h2>
+        <p id="chat-subtitle" class="text-xs text-slate-500 truncate">Selecciona una conversación o crea una nueva</p>
+      </div>
+
+      <!-- Acciones -->
+      <button onclick="openModal()"
+        class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 text-slate-300 hover:text-white text-sm font-medium transition-all duration-200">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span class="hidden sm:inline">Nuevo chat</span>
+      </button>
+
+    </header><!-- /encabezado -->
+
+    <!-- ── Pantalla de bienvenida ──────────────────────────── -->
+    <div id="welcome-screen" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+      <div class="float-icon w-20 h-20 rounded-3xl bg-gradient-to-br from-violet-600/20 to-indigo-600/20 border border-violet-500/20 flex items-center justify-center mb-6 shadow-xl shadow-violet-900/10">
+        <svg class="w-10 h-10 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1 1 .28 2.703-1.136 2.703H3.934c-1.416 0-2.137-1.702-1.136-2.703L4 15.3"/>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-white mb-2">Bienvenido a SOFTIA</h2>
+      <p class="text-slate-400 text-sm max-w-sm mb-8 leading-relaxed">
+        Crea un asistente de IA personalizado con nombre y personalidad únicos, y comienza a chatear.
+        Cada conversación mantiene el contexto completo.
+      </p>
+
+      <!-- Características -->
+      <div class="flex flex-wrap justify-center gap-3 mb-8">
+        <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/60 border border-slate-700/50 text-slate-400 text-xs font-medium">
+          <svg class="w-3 h-3 text-violet-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+          Personalidades personalizadas
+        </span>
+        <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/60 border border-slate-700/50 text-slate-400 text-xs font-medium">
+          <svg class="w-3 h-3 text-violet-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+          Historial de contexto completo
+        </span>
+        <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/60 border border-slate-700/50 text-slate-400 text-xs font-medium">
+          <svg class="w-3 h-3 text-violet-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+          Respuestas en tiempo real
+        </span>
+        <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/60 border border-slate-700/50 text-slate-400 text-xs font-medium">
+          <svg class="w-3 h-3 text-violet-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+          Soporte Markdown
+        </span>
+      </div>
+
+      <button onclick="openModal()"
+        class="btn-gradient flex items-center gap-2 px-8 py-3.5 rounded-2xl text-white font-semibold text-sm shadow-xl shadow-violet-900/30">
+        <svg class="w-4 h-4 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span class="relative z-10">Crear tu primer chat</span>
+      </button>
+    </div>
+
+    <!-- ── Panel de administración ────────────────────────── -->
+    <div id="admin-panel" class="hidden flex-1 overflow-y-auto p-6 fade-in">
+      <div class="max-w-5xl mx-auto space-y-8">
+
+        <!-- Estadísticas -->
+        <div>
+          <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-3">Resumen de la plataforma</h3>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4">
+              <p class="text-xs text-slate-500 font-medium mb-1">Total de usuarios</p>
+              <p id="stat-users" class="text-3xl font-black text-white">—</p>
+              <p class="text-xs text-slate-600 mt-1"><span id="stat-admins">—</span> administrador(es)</p>
+            </div>
+
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4">
+              <p class="text-xs text-slate-500 font-medium mb-1">Conversaciones</p>
+              <p id="stat-conversations" class="text-3xl font-black text-white">—</p>
+              <p class="text-xs text-slate-600 mt-1">entre todos los usuarios</p>
+            </div>
+
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4 col-span-2 md:col-span-1">
+              <p class="text-xs text-slate-500 font-medium mb-1">Total de mensajes</p>
+              <p id="stat-messages" class="text-3xl font-black gradient-text">—</p>
+              <p class="text-xs text-slate-600 mt-1">
+                <span id="stat-user-msgs">—</span> usuario · <span id="stat-ai-msgs">—</span> IA
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de usuarios -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-widest">Usuarios</h3>
+            <button onclick="loadAdminUsers(); loadAdminStats();"
+              class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1 transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              Actualizar
+            </button>
+          </div>
+          <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl overflow-hidden">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="border-b border-slate-700/60">
+                  <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Usuario</th>
+                  <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Rol</th>
+                  <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Chats</th>
+                  <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Mensajes</th>
+                  <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Registro</th>
+                  <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-body">
+                <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500 text-sm">Cargando…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tabla de conversaciones -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-widest">Todas las conversaciones</h3>
+            <button onclick="loadAdminConversations(); loadAdminStats();"
+              class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1 transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              Actualizar
+            </button>
+          </div>
+          <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl overflow-hidden">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="border-b border-slate-700/60">
+                  <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Bot</th>
+                  <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Propietario</th>
+                  <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Mensajes</th>
+                  <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Creado</th>
+                  <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="admin-convs-body">
+                <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500 text-sm">Cargando…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /panel-admin -->
+
+    <!-- ── Área de chat ────────────────────────────────────── -->
+    <div id="chat-area" class="hidden flex-1 overflow-y-auto px-4 py-6 space-y-5" style="scroll-behavior: smooth">
+      <div id="messages" class="max-w-3xl mx-auto w-full flex flex-col gap-5 min-h-full">
+        <!-- Mensajes generados por appendMessage() -->
+      </div>
+    </div>
+
+    <!-- ── Área de entrada ─────────────────────────────────── -->
+    <div id="input-area" class="hidden border-t border-slate-800/60 bg-slate-950/95 backdrop-blur-sm px-4 py-4 flex-shrink-0">
+      <div class="max-w-3xl mx-auto">
+        <div class="relative flex items-end gap-3 bg-slate-800/60 border border-slate-700/60 rounded-2xl px-4 py-3 focus-within:border-violet-500/50 focus-within:shadow-[0_0_0_3px_rgba(124,58,237,0.1)] transition-all duration-200">
+          <textarea
+            id="message-input"
+            rows="1"
+            placeholder="Escribe un mensaje… (Enter para enviar, Shift+Enter para nueva línea)"
+            class="flex-1 bg-transparent text-sm text-slate-100 placeholder-slate-500 resize-none outline-none leading-relaxed max-h-44 py-0.5"
+            style="overflow-y: auto; scrollbar-width: thin;"></textarea>
+          <button id="send-btn" disabled onclick="sendMessage(document.getElementById('message-input').value)"
+            class="send-btn flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-white transition-all duration-200">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19V5m0 0l-7 7m7-7l7 7"/>
+            </svg>
+          </button>
+        </div>
+        <p class="text-center text-slate-600 text-xs mt-2">
+          Impulsado por GPT-4o mini · Las respuestas pueden ser imprecisas
+        </p>
+      </div>
+    </div>
+
+  </main><!-- /main -->
+</section><!-- /dashboard -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL DE NUEVA CONVERSACIÓN
+     ═══════════════════════════════════════════════════════════ -->
+<div id="new-conv-modal"
+  class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+
+  <div class="modal-card glass-dark w-full max-w-lg rounded-3xl border border-slate-700/50 overflow-hidden shadow-2xl">
+
+    <!-- Encabezado del modal -->
+    <div class="flex items-center justify-between px-6 py-5 border-b border-slate-700/40">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-white text-base">Nueva conversación</h3>
+      </div>
+      <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Cuerpo del modal -->
+    <div class="px-6 py-5 space-y-5">
+
+      <!-- Presets rápidos -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wide">Presets rápidos</label>
+        <div id="presets" class="flex flex-wrap gap-2">
+          <!-- generado por renderPresets() -->
+        </div>
+      </div>
+
+      <!-- Nombre del chatbot -->
+      <div>
+        <label for="conv-name" class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">
+          Nombre del chatbot <span class="text-red-400">*</span>
+        </label>
+        <input id="conv-name" type="text" maxlength="100"
+          class="input-field w-full px-4 py-3 rounded-xl text-sm text-slate-100"
+          placeholder="Ej. Sofía, Asistente de código, Mi coach…" />
+      </div>
+
+      <!-- Prompt de personalidad -->
+      <div>
+        <label for="conv-personality" class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">
+          Personalidad / Prompt del sistema <span class="text-red-400">*</span>
+        </label>
+        <textarea id="conv-personality" rows="4" maxlength="2000"
+          class="input-field w-full px-4 py-3 rounded-xl text-sm text-slate-100 resize-none"
+          placeholder="Describe cómo debe comportarse la IA, su tono, especialidad, estilo…"></textarea>
+        <p class="text-xs text-slate-600 mt-1">Máximo 2000 caracteres</p>
+      </div>
+
+    </div>
+
+    <!-- Pie del modal -->
+    <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-700/40 bg-slate-900/40">
+      <button onclick="closeModal()"
+        class="px-5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-700 transition-all duration-200">
+        Cancelar
+      </button>
+      <button id="create-btn" onclick="submitModal()"
+        class="btn-gradient px-6 py-2.5 rounded-xl text-white text-sm font-semibold shadow-lg shadow-violet-900/30">
+        <span class="relative z-10">Crear chat</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     CONTENEDOR DE NOTIFICACIONES
+     ═══════════════════════════════════════════════════════════ -->
+<div id="toast-container"
+  class="fixed bottom-6 right-6 z-[100] flex flex-col gap-2 pointer-events-none">
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCRIPTS
+     ═══════════════════════════════════════════════════════════ -->
+<script>
+  // Configurar highlight.js para resaltar bloques de código renderizados por marked
+  marked.use({
+    renderer: {
+      code(code, lang) {
+        const validLang = lang && hljs.getLanguage(lang) ? lang : 'plaintext';
+        const highlighted = hljs.highlight(code, { language: validLang }).value;
+        return `<pre><code class="hljs language-${validLang}">${highlighted}</code></pre>`;
+      }
+    }
+  });
+</script>
+<script src="/js/app.js"></script>
+
+</body>
+</html>
